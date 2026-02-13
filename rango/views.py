@@ -7,30 +7,10 @@ from datetime import datetime
 
 from rango.models import Category, Page
 from rango.forms import CategoryForm, PageForm, UserForm, UserProfileForm
-from .forms import UserRegistrationForm
-
-def register(request):
-    if request.method == 'POST':
-        form = UserRegistrationForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('rango:index')
-    else:
-        form = UserRegistrationForm()
-    
-    return render(request, 'rango/register.html', {'form': form})
-
 
 def index(request):
     """Main page view showing top categories and pages."""
-    # Query the database for a list of ALL categories currently stored.
-    # Order the categories by the number of likes in descending order.
-    # Retrieve the top 5 only-- or all if less than 5.
     category_list = Category.objects.order_by('-likes')[:5]
-    
-    # Query the database for a list of ALL pages currently stored.
-    # Order the pages by the number of views in descending order.
-    # Retrieve the top 5 only-- or all if less than 5.
     page_list = Page.objects.order_by('-views')[:5]
     
     context_dict = {}
@@ -38,7 +18,6 @@ def index(request):
     context_dict['categories'] = category_list
     context_dict['pages'] = page_list
     
-    # Handle visitor cookies
     visitor_cookie_handler(request)
     context_dict['visits'] = request.session.get('visits', 1)
     
@@ -49,7 +28,7 @@ def about(request):
     """About page view."""
     visitor_cookie_handler(request)
     context_dict = {
-        'yourname': 'Rui Yu',  # Your name
+        'yourname': 'Rui Yu',
         'visits': request.session.get('visits', 1)
     }
     return render(request, 'rango/about.html', context=context_dict)
@@ -59,22 +38,14 @@ def show_category(request, category_name_slug):
     context_dict = {}
     
     try:
-        # Can we find a category name slug with the given name?
         category = Category.objects.get(slug=category_name_slug)
-        
-        # Retrieve all of the associated pages.
         pages = Page.objects.filter(category=category)
-        
-        # Adds our results list to the template context under name pages.
         context_dict['pages'] = pages
-        # We also add the category object from the database to the context dictionary.
         context_dict['category'] = category
     except Category.DoesNotExist:
-        # We get here if we didn't find the specified category.
         context_dict['category'] = None
         context_dict['pages'] = None
     
-    # Go render the response and return it to the client.
     return render(request, 'rango/category.html', context=context_dict)
 
 @login_required
@@ -84,18 +55,12 @@ def add_category(request):
     
     if request.method == 'POST':
         form = CategoryForm(request.POST)
-        
         if form.is_valid():
-            # Save the new category to the database.
             form.save(commit=True)
-            # Now that the category is saved, redirect the user back to the index view.
             return redirect('/rango/')
         else:
-            # The supplied form contained errors - print them to the terminal.
             print(form.errors)
     
-    # Will handle the bad form, new form, or no form supplied cases.
-    # Render the form with error messages (if any).
     return render(request, 'rango/add_category.html', {'form': form})
 
 @login_required
@@ -106,7 +71,6 @@ def add_page(request, category_name_slug):
     except Category.DoesNotExist:
         category = None
     
-    # You cannot add a page to a Category that does not exist...
     if category is None:
         return redirect('/rango/')
     
@@ -114,14 +78,12 @@ def add_page(request, category_name_slug):
     
     if request.method == 'POST':
         form = PageForm(request.POST)
-        
         if form.is_valid():
             if category:
                 page = form.save(commit=False)
                 page.category = category
                 page.views = 0
                 page.save()
-                
                 return redirect(reverse('rango:show_category',
                                         kwargs={'category_name_slug': category_name_slug}))
         else:
@@ -130,6 +92,7 @@ def add_page(request, category_name_slug):
     context_dict = {'form': form, 'category': category}
     return render(request, 'rango/add_page.html', context=context_dict)
 
+# ===== FIXED REGISTER VIEW - COPY THIS EXACTLY =====
 def register(request):
     """Handle user registration."""
     registered = False
@@ -164,6 +127,7 @@ def register(request):
     }
     
     return render(request, 'rango/register.html', context=context_dict)
+# ==================================================
 
 def user_login(request):
     """Handle user login."""

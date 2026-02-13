@@ -6,42 +6,19 @@
 {% endblock %}
 
 {% block body_block %}
-    <h1>Register Here</h1>
-    
-    <form method="post" action=".">
-        {% csrf_token %}
+    <h1>Register for Rango</h1>
+    {% if registered %}
+        <strong>Thank you for registering!</strong>
+        <a href="{% url 'rango:index' %}">Return to the homepage.</a><br />
+    {% else %}
+        <h2>Rango says: <strong>register here!</strong></h2>
         
-        <div>
-            <strong>Username:</strong><br />
-            {{ form.username }}  <!-- THIS WAS MISSING! -->
-            <br />
-            Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.
-        </div>
-        
-        <div>
-            <strong>E-mail:</strong><br />
-            {{ form.email }}  <!-- THIS WAS MISSING! -->
-        </div>
-        
-        <div>
-            <strong>Password:</strong><br />
-            {{ form.password1 }}  <!-- THIS WAS MISSING! -->
-        </div>
-        
-        <ul>
-            <li>Your password can't be too similar to your other personal information.</li>
-            <li>Your password must contain at least 8 characters.</li>
-            <li>Your password can't be a commonly used password.</li>
-            <li>Your password can't be entirely numeric.</li>
-        </ul>
-        
-        <div>
-            <strong>Password confirmation:</strong><br />
-            {{ form.password2 }}  <!-- THIS WAS MISSING! -->
-            <br />
-            Enter the same password as before, for verification.
-        </div>
-        
-        <input type="submit" name="submit" value="Sign Up" />
-    </form>
+        <form id="user_form" method="post" action="{% url 'rango:register' %}"
+              enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ user_form.as_p }}
+            {{ profile_form.as_p }}
+            <input type="submit" name="submit" value="Register" />
+        </form>
+    {% endif %}
 {% endblock %}

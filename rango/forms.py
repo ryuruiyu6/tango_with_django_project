@@ -1,9 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
-from django.contrib.auth.forms import UserCreationForm
 from rango.models import Page, Category, UserProfile
 
-# ===== ORIGINAL FORMS FROM CHAPTERS 1-10 =====
 class CategoryForm(forms.ModelForm):
     name = forms.CharField(
         max_length=Category.NAME_MAX_LENGTH,
@@ -53,11 +51,3 @@ class UserProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
         fields = ('website', 'picture')
-
-# ===== REGISTRATION FORM FOR CHAPTER 15 =====
-class UserRegistrationForm(UserCreationForm):
-    email = forms.EmailField(required=True)
-    
-    class Meta:
-        model = User
-        fields = ('username', 'email', 'password1', 'password2')
